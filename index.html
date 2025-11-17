@@ -474,10 +474,202 @@
       position: absolute;
       bottom: 2px;
       left: 2px;
-      width: 8px;
-      height: 8px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       border: 1px solid white;
+      z-index: 5;
+    }
+
+    .owner-emoji {
+      position: absolute;
+      bottom: 12px;
+      right: 2px;
+      font-size: 8px;
+      z-index: 5;
+    }
+
+    .center-message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.95);
+      padding: 16px 32px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      font-size: 18px;
+      font-weight: 600;
+      color: #1A1D2C;
+      z-index: 1000;
+      animation: messageSlide 2s ease-out forwards;
+    }
+
+    @keyframes messageSlide {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+
+      20%,
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+    }
+
+    .player-setup-item {
+      margin: 16px 0;
+      padding: 16px;
+      border: 2px solid #E8E6E3;
+      border-radius: 12px;
+      background: white;
+      transition: all 200ms ease;
+    }
+
+    .player-setup-item:hover {
+      border-color: #635BFF;
+    }
+
+    .player-setup-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .player-setup-color {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .player-setup-emoji {
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .player-setup-emoji:hover {
+      transform: scale(1.2);
+    }
+
+    .player-name-input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #E8E6E3;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .emoji-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .emoji-option {
+      font-size: 20px;
+      padding: 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .emoji-option:hover {
+      background: #F9F7F5;
+    }
+
+    .emoji-option.selected {
+      background: #635BFF;
+      transform: scale(1.1);
+    }
+
+    .auction-modal {
+      max-width: 600px;
+    }
+
+    .auction-section {
+      margin: 16px 0;
+      padding: 16px;
+      background: #F9F7F5;
+      border-radius: 8px;
+    }
+
+    .bid-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .bid-btn {
+      padding: 8px;
+      background: white;
+      border: 2px solid #E8E6E3;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 150ms ease;
+    }
+
+    .bid-btn:hover {
+      border-color: #635BFF;
+    }
+
+    .bid-btn.current-high {
+      background: #28A745;
+      color: white;
+      border-color: #28A745;
+    }
+
+    .dice-rolling {
+      animation: diceRoll 0.5s ease-in-out;
+    }
+
+    @keyframes diceRoll {
+
+      0%,
+      100% {
+        transform: rotate(0deg);
+      }
+
+      25% {
+        transform: rotate(90deg);
+      }
+
+      50% {
+        transform: rotate(180deg);
+      }
+
+      75% {
+        transform: rotate(270deg);
+      }
+    }
+
+    .property-pulse {
+      animation: propertyPulse 1s ease-in-out;
+    }
+
+    @keyframes propertyPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(99, 91, 255, 0.7);
+      }
+
+      50% {
+        box-shadow: 0 0 0 10px rgba(99, 91, 255, 0);
+      }
     }
   </style>
 </head>
@@ -485,12 +677,13 @@
 <body>
   <div id="setupScreen" class="setup-screen">
     <h1 class="setup-title">MONOPOLY</h1>
-    <p style="font-size: 18px; margin-bottom: 32px; color: #6B6D7A;">Select Number of Players</p>
+    <p style="font-size: 18px; margin-bottom: 24px; color: #6B6D7A;">Select Number of Players</p>
     <div class="player-count-selector">
       <button class="count-btn" onclick="selectPlayerCount(2)">2</button>
       <button class="count-btn" onclick="selectPlayerCount(3)">3</button>
       <button class="count-btn selected" onclick="selectPlayerCount(4)">4</button>
     </div>
+    <div id="playerSetup" style="margin: 32px 0;"></div>
     <button class="btn" onclick="startGame()">Start Game</button>
   </div>
 
@@ -578,6 +771,21 @@
     </div>
   </div>
 
+  <!-- Auction Modal -->
+  <div id="auctionModal" class="modal">
+    <div class="modal-content auction-modal">
+      <div class="modal-header">Property Auction</div>
+      <div class="modal-body">
+        <div id="auctionProperty" style="text-align: center; margin-bottom: 20px;"></div>
+        <div id="auctionBidding" style="margin: 16px 0;"></div>
+        <div class="modal-buttons">
+          <button class="btn btn-success" onclick="submitBid()">Bid</button>
+          <button class="btn btn-secondary" onclick="passBid()">Pass</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Game State
     let gameState = {
@@ -587,11 +795,23 @@
       boardSpaces: [],
       dice: [0, 0],
       diceRolled: false,
-      jailAttempts: 0
+      jailAttempts: 0,
+      auction: {
+        active: false,
+        propertyIndex: null,
+        bids: {},
+        currentBid: 0,
+        currentBidder: null,
+        lastBidder: null
+      }
     };
 
-    // Player colors
+    // Player colors and emojis
     const playerColors = ['#E53935', '#1E88E5', '#43A047', '#FDD835'];
+    const availableEmojis = ['🏠', '🚗', '👑', '⭐', '🎲', '💎', '🔥', '🐱', '🐶', '🦄', '🍀', '🌟'];
+
+    // Track selected emojis for setup
+    let playerEmojis = {};
 
     // Board configuration
     const boardConfig = [
@@ -641,15 +861,71 @@
       gameState.selectedPlayerCount = count;
       document.querySelectorAll('.count-btn').forEach(btn => btn.classList.remove('selected'));
       event.target.classList.add('selected');
+
+      // Reset emoji selections
+      playerEmojis = {};
+      for (let i = 0; i < count; i++) {
+        playerEmojis[i] = availableEmojis[i % availableEmojis.length];
+      }
+
+      createPlayerSetup();
+    }
+
+    function createPlayerSetup() {
+      const container = document.getElementById('playerSetup');
+      container.innerHTML = '';
+
+      for (let i = 0; i < gameState.selectedPlayerCount; i++) {
+        const playerDiv = document.createElement('div');
+        playerDiv.className = 'player-setup-item';
+
+        const emojiPicker = availableEmojis.map((emoji, index) =>
+          `<div class="emoji-option ${playerEmojis[i] === emoji ? 'selected' : ''}" onclick="selectPlayerEmoji(${i}, '${emoji}', this)">${emoji}</div>`
+        ).join('');
+
+        playerDiv.innerHTML = `
+                    <div class="player-setup-header">
+                        <div class="player-setup-color" style="background: ${playerColors[i]};"></div>
+                        <span style="font-weight: 600;">Player ${i + 1}</span>
+                    </div>
+                    <input type="text" class="player-name-input" placeholder="Enter player name" value="Player ${i + 1}" onchange="updatePlayerName(${i}, this.value)">
+                    <div style="margin-top: 8px;">
+                        <div style="font-size: 12px; color: #6B6D7A; margin-bottom: 4px;">Select Token:</div>
+                        <div class="emoji-picker">
+                            ${emojiPicker}
+                        </div>
+                    </div>
+                `;
+
+        container.appendChild(playerDiv);
+      }
+    }
+
+    function selectPlayerEmoji(playerIndex, emoji, element) {
+      // Remove selected from all emojis in this player's picker
+      const parent = element.parentElement;
+      parent.querySelectorAll('.emoji-option').forEach(option => option.classList.remove('selected'));
+
+      // Add selected to clicked emoji
+      element.classList.add('selected');
+      playerEmojis[playerIndex] = emoji;
+    }
+
+    function updatePlayerName(playerIndex, name) {
+      // This will be used when starting the game
+      gameState.players[playerIndex] = { tempName: name };
     }
 
     function startGame() {
-      // Initialize players
+      // Initialize players with names and emojis
       gameState.players = [];
       for (let i = 0; i < gameState.selectedPlayerCount; i++) {
+        const nameInput = document.querySelectorAll('.player-name-input')[i];
+        const playerName = nameInput ? nameInput.value : `Player ${i + 1}`;
         gameState.players.push({
           id: i,
-          name: `Player ${i + 1}`,
+          name: playerName,
+          emoji: playerEmojis[i] || availableEmojis[i % availableEmojis.length],
           money: 1500,
           position: 0,
           properties: [],
@@ -724,6 +1000,7 @@
                     <div class="die" id="die1">?</div>
                     <div class="die" id="die2">?</div>
                 </div>
+                <div id="centerMessage"></div>
             `;
       board.appendChild(center);
 
@@ -786,12 +1063,21 @@
         const cell = document.getElementById(`cell-${player.position}`);
         const token = document.createElement('div');
         token.className = 'player-token';
-        token.style.backgroundColor = player.color;
+        token.textContent = player.emoji;
+        token.style.fontSize = '12px';
+        token.style.fontWeight = 'bold';
+        token.style.display = 'flex';
+        token.style.alignItems = 'center';
+        token.style.justifyContent = 'center';
+        token.style.background = 'white';
+        token.style.border = `2px solid ${player.color}`;
 
         // Position multiple tokens in a cell
-        const offset = index * 18;
-        token.style.left = `${4 + (offset % 40)}px`;
-        token.style.bottom = `${4 + Math.floor(offset / 40) * 18}px`;
+        const offset = index * 20;
+        token.style.left = `${4 + (offset % 36)}px`;
+        token.style.bottom = `${4 + Math.floor(offset / 36) * 20}px`;
+        token.style.width = '18px';
+        token.style.height = '18px';
 
         cell.appendChild(token);
       });
@@ -804,13 +1090,18 @@
         const cell = document.getElementById(`cell-${index}`);
 
         // Remove old indicators
-        cell.querySelectorAll('.owned-indicator, .houses-display').forEach(el => el.remove());
+        cell.querySelectorAll('.owned-indicator, .owner-emoji, .houses-display').forEach(el => el.remove());
 
         if (space.owner !== null) {
           const indicator = document.createElement('div');
           indicator.className = 'owned-indicator';
           indicator.style.backgroundColor = gameState.players[space.owner].color;
           cell.appendChild(indicator);
+
+          const emojiIndicator = document.createElement('div');
+          emojiIndicator.className = 'owner-emoji';
+          emojiIndicator.textContent = gameState.players[space.owner].emoji;
+          cell.appendChild(emojiIndicator);
         }
 
         if (space.houses > 0 && space.type === 'property') {
@@ -851,6 +1142,7 @@
 
         hud.innerHTML = `
                     <div class="player-header">
+                        <div class="player-emoji" style="font-size: 20px; margin-right: 8px;">${player.emoji}</div>
                         <div class="player-color" style="background: ${player.color};"></div>
                         <div class="player-name">${player.name}</div>
                         <div class="player-money">$${player.money}</div>
@@ -863,6 +1155,15 @@
       });
     }
 
+    function showCenterMessage(message, duration = 2000) {
+      const centerMessage = document.getElementById('centerMessage');
+      centerMessage.innerHTML = `<div class="center-message">${message}</div>`;
+
+      setTimeout(() => {
+        centerMessage.innerHTML = '';
+      }, duration);
+    }
+
     function rollDice() {
       const currentPlayer = gameState.players[gameState.currentPlayerIndex];
 
@@ -871,22 +1172,33 @@
         return;
       }
 
-      gameState.dice = [
-        Math.floor(Math.random() * 6) + 1,
-        Math.floor(Math.random() * 6) + 1
-      ];
+      // Add dice rolling animation
+      const die1 = document.getElementById('die1');
+      const die2 = document.getElementById('die2');
+      die1.classList.add('dice-rolling');
+      die2.classList.add('dice-rolling');
 
-      document.getElementById('die1').textContent = gameState.dice[0];
-      document.getElementById('die2').textContent = gameState.dice[1];
+      setTimeout(() => {
+        gameState.dice = [
+          Math.floor(Math.random() * 6) + 1,
+          Math.floor(Math.random() * 6) + 1
+        ];
 
-      const total = gameState.dice[0] + gameState.dice[1];
-      addLog(`${currentPlayer.name} rolled ${gameState.dice[0]} and ${gameState.dice[1]} (total: ${total})`);
+        die1.textContent = gameState.dice[0];
+        die2.textContent = gameState.dice[1];
+        die1.classList.remove('dice-rolling');
+        die2.classList.remove('dice-rolling');
 
-      gameState.diceRolled = true;
-      document.getElementById('rollDiceBtn').disabled = true;
+        const total = gameState.dice[0] + gameState.dice[1];
+        showCenterMessage(`${currentPlayer.name} ${currentPlayer.emoji} rolled ${gameState.dice[0]} and ${gameState.dice[1]}!`);
+        addLog(`${currentPlayer.name} rolled ${gameState.dice[0]} and ${gameState.dice[1]} (total: ${total})`);
 
-      // Move player
-      movePlayer(currentPlayer, total);
+        gameState.diceRolled = true;
+        document.getElementById('rollDiceBtn').disabled = true;
+
+        // Move player
+        movePlayer(currentPlayer, total);
+      }, 500);
     }
 
     function movePlayer(player, spaces) {
@@ -896,20 +1208,40 @@
       // Check if passed GO
       if (player.position < oldPosition) {
         player.money += 200;
+        showCenterMessage(`${player.name} ${player.emoji} passed GO! +$200`);
         addLog(`${player.name} passed GO! Collected $200`);
       }
 
       updatePlayerTokens();
-      updatePlayersPanel();
 
-      // Handle landing
-      setTimeout(() => {
+      // Animate the move step by step
+      animatePlayerMovement(player, oldPosition, spaces, () => {
+        updatePlayersPanel();
+        // Handle landing
         handleLanding(player);
-      }, 500);
+      });
+    }
+
+    function animatePlayerMovement(player, startPos, spaces, callback) {
+      const steps = spaces;
+      let currentStep = 0;
+
+      const moveInterval = setInterval(() => {
+        if (currentStep >= steps) {
+          clearInterval(moveInterval);
+          if (callback) callback();
+          return;
+        }
+
+        player.position = (startPos + currentStep + 1) % 40;
+        updatePlayerTokens();
+        currentStep++;
+      }, 200);
     }
 
     function handleLanding(player) {
       const space = gameState.boardSpaces[player.position];
+      showCenterMessage(`${player.name} ${player.emoji} landed on ${space.name}`);
       addLog(`${player.name} landed on ${space.name}`);
 
       switch (space.type) {
@@ -919,12 +1251,20 @@
           if (space.owner === null) {
             document.getElementById('buyPropertyBtn').disabled = false;
             showPropertyDetails(player.position);
+
+            // Add pulse animation to property
+            const cell = document.getElementById(`cell-${player.position}`);
+            cell.classList.add('property-pulse');
+            setTimeout(() => {
+              cell.classList.remove('property-pulse');
+            }, 1000);
           } else if (space.owner !== player.id && !space.mortgaged) {
             chargeRent(player, space);
           }
           break;
         case 'tax':
           player.money -= space.amount;
+          showCenterMessage(`${player.name} ${player.emoji} paid $${space.amount} in taxes`);
           addLog(`${player.name} paid $${space.amount} in taxes`);
           updatePlayersPanel();
           checkBankruptcy(player);
@@ -969,6 +1309,7 @@
 
       player.money -= rent;
       owner.money += rent;
+      showCenterMessage(`${player.name} ${player.emoji} paid $${rent} rent to ${owner.name} ${owner.emoji}!`);
       addLog(`${player.name} paid $${rent} rent to ${owner.name}`);
       updatePlayersPanel();
       checkBankruptcy(player);
@@ -993,7 +1334,11 @@
       const space = gameState.boardSpaces[currentPlayer.position];
 
       if (currentPlayer.money < space.price) {
+        showCenterMessage(`${currentPlayer.name} ${currentPlayer.emoji} cannot afford ${space.name}!`);
         addLog(`${currentPlayer.name} cannot afford ${space.name}`);
+
+        // Start auction
+        startAuction(space);
         return;
       }
 
@@ -1001,6 +1346,7 @@
       space.owner = currentPlayer.id;
       currentPlayer.properties.push(space.index);
 
+      showCenterMessage(`${currentPlayer.name} ${currentPlayer.emoji} bought ${space.name} for $${space.price}!`);
       addLog(`${currentPlayer.name} bought ${space.name} for $${space.price}`);
       document.getElementById('buyPropertyBtn').disabled = true;
       updatePlayersPanel();
@@ -1092,6 +1438,7 @@
       const space = gameState.boardSpaces[spaceIndex];
 
       if (currentPlayer.money < space.housePrice) {
+        showCenterMessage(`${currentPlayer.name} ${currentPlayer.emoji} cannot afford house!`);
         addLog(`${currentPlayer.name} cannot afford to build on ${space.name}`);
         return;
       }
@@ -1100,11 +1447,166 @@
       space.houses++;
 
       const buildType = space.houses === 5 ? 'hotel' : 'house';
+      showCenterMessage(`${currentPlayer.name} ${currentPlayer.emoji} built ${buildType} on ${space.name}!`);
       addLog(`${currentPlayer.name} built a ${buildType} on ${space.name} for $${space.housePrice}`);
 
       updatePlayersPanel();
       updateBoardOwnership();
       closeModal();
+    }
+
+    function startAuction(space) {
+      gameState.auction = {
+        active: true,
+        propertyIndex: space.index,
+        bids: {},
+        currentBid: 0,
+        currentBidder: gameState.currentPlayerIndex,
+        lastBidder: null
+      };
+
+      // Reset all player auction bids
+      gameState.players.forEach((player, index) => {
+        if (!player.bankrupt) {
+          gameState.auction.bids[index] = 0;
+        }
+      });
+
+      showAuctionModal();
+      addLog(`Auction started for ${space.name}`);
+    }
+
+    function showAuctionModal() {
+      const space = gameState.boardSpaces[gameState.auction.propertyIndex];
+      const propertyHtml = `
+                <div class="property-banner" style="background-color: ${space.color || '#6B6D7A'};"></div>
+                <h3>${space.name}</h3>
+                <p>Starting bid: $${Math.floor(space.price / 2)}</p>
+                <p>Current bid: $${gameState.auction.currentBid}</p>
+                <p>Highest bidder: ${gameState.auction.currentBidder !== null ?
+          `${gameState.players[gameState.auction.currentBidder].name} ${gameState.players[gameState.auction.currentBidder].emoji}` :
+          'None'}</p>
+            `;
+
+      document.getElementById('auctionProperty').innerHTML = propertyHtml;
+      updateAuctionBidding();
+      document.getElementById('auctionModal').classList.add('active');
+    }
+
+    function updateAuctionBidding() {
+      const activePlayers = gameState.players.filter(p => !p.bankrupt);
+      let html = '';
+
+      activePlayers.forEach((player, index) => {
+        const isCurrent = index === gameState.auction.currentBidder;
+        const isHighest = gameState.auction.currentBidder === player.id;
+
+        html += `
+                    <div class="auction-section" style="${isCurrent ? 'border: 2px solid #635BFF;' : ''}">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>${player.emoji} ${player.name}</span>
+                            <span>$${player.money}</span>
+                        </div>
+                        <div class="bid-buttons">
+                            ${generateBidAmounts(player).map(amount => `
+                                <button class="bid-btn ${isHighest ? 'current-high' : ''}"
+                                    onclick="placeBid(${player.id}, ${amount})"
+                                    ${player.money < amount ? 'disabled' : ''}>
+                                    $${amount}
+                                </button>
+                            `).join('')}
+                            <button class="bid-btn ${isHighest ? 'current-high' : ''}"
+                                onclick="placeBid(${player.id}, 'max')"
+                                ${player.money <= 0 ? 'disabled' : ''}>
+                                Max
+                            </button>
+                        </div>
+                    </div>
+                `;
+      });
+
+      document.getElementById('auctionBidding').innerHTML = html;
+    }
+
+    function generateBidAmounts(player) {
+      const minBid = Math.max(gameState.auction.currentBid + 10, Math.floor(gameState.boardSpaces[gameState.auction.propertyIndex].price / 2));
+      const maxBid = Math.min(player.money, minBid + 200);
+      const step = Math.floor((maxBid - minBid) / 3);
+
+      return [
+        minBid,
+        minBid + step,
+        minBid + (step * 2)
+      ].filter(bid => bid <= player.money);
+    }
+
+    function placeBid(playerId, amount) {
+      const player = gameState.players[playerId];
+      let bidAmount = amount === 'max' ? player.money : parseInt(amount);
+
+      if (bidAmount <= gameState.auction.currentBid || bidAmount > player.money) {
+        return;
+      }
+
+      gameState.auction.currentBid = bidAmount;
+      gameState.auction.currentBidder = playerId;
+      gameState.auction.lastBidder = gameState.auction.currentBidder;
+
+      showAuctionModal();
+    }
+
+    function submitBid() {
+      if (gameState.auction.currentBidder === null) {
+        return;
+      }
+
+      const winner = gameState.players[gameState.auction.currentBidder];
+      const space = gameState.boardSpaces[gameState.auction.propertyIndex];
+
+      winner.money -= gameState.auction.currentBid;
+      space.owner = winner.id;
+      winner.properties.push(space.index);
+
+      showCenterMessage(`${winner.name} ${winner.emoji} won ${space.name} for $${gameState.auction.currentBid}!`);
+      addLog(`${winner.name} won ${space.name} for $${gameState.auction.currentBid}`);
+
+      gameState.auction.active = false;
+      closeModal();
+      updatePlayersPanel();
+      updateBoardOwnership();
+      updateBuildButton();
+    }
+
+    function passBid() {
+      const currentBidder = gameState.players[gameState.auction.currentBidder];
+      gameState.auction.lastBidder = gameState.auction.currentBidder;
+
+      // Find next active player
+      let nextBidder = null;
+      for (let i = 1; i <= gameState.players.length; i++) {
+        const candidateIndex = (gameState.auction.currentBidder + i) % gameState.players.length;
+        if (!gameState.players[candidateIndex].bankrupt) {
+          nextBidder = candidateIndex;
+          break;
+        }
+      }
+
+      if (nextBidder === null || nextBidder === gameState.auction.lastBidder) {
+        // Auction ended
+        if (gameState.auction.currentBidder !== null) {
+          submitBid();
+        } else {
+          // No bids placed, return to game
+          showCenterMessage(`No bids placed on property`);
+          addLog(`No bids placed on ${gameState.boardSpaces[gameState.auction.propertyIndex].name}`);
+          gameState.auction.active = false;
+          closeModal();
+        }
+        return;
+      }
+
+      gameState.auction.currentBidder = nextBidder;
+      updateAuctionBidding();
     }
 
     function handleCard(player, type) {
@@ -1126,15 +1628,18 @@
       const deck = cards[type];
       const card = deck[Math.floor(Math.random() * deck.length)];
 
+      showCenterMessage(`${player.name} ${player.emoji} drew: ${card.text}`);
       addLog(`${player.name} drew: ${card.text}`);
 
       if (card.money) {
         player.money += card.money;
+        showCenterMessage(`${player.name} ${player.emoji} ${card.money > 0 ? 'received' : 'paid'} $${Math.abs(card.money)}`);
         updatePlayersPanel();
         checkBankruptcy(player);
       } else if (card.action === 'go') {
         player.position = 0;
         player.money += 200;
+        showCenterMessage(`${player.name} ${player.emoji} advanced to GO! +$200`);
         updatePlayerTokens();
         updatePlayersPanel();
       } else if (card.action === 'jail') {
@@ -1146,6 +1651,7 @@
       player.position = 10; // Jail position
       player.inJail = true;
       player.jailTurns = 0;
+      showCenterMessage(`${player.name} ${player.emoji} went to Jail!`);
       addLog(`${player.name} went to Jail!`);
       updatePlayerTokens();
       updatePlayersPanel();
@@ -1168,11 +1674,13 @@
         // Rolled doubles - get out of jail
         currentPlayer.inJail = false;
         currentPlayer.jailTurns = 0;
+        showCenterMessage(`${currentPlayer.name} ${currentPlayer.emoji} rolled doubles and got out of jail!`);
         addLog(`${currentPlayer.name} rolled doubles and got out of jail!`);
 
         const total = gameState.dice[0] + gameState.dice[1];
         movePlayer(currentPlayer, total);
       } else {
+        showCenterMessage(`${currentPlayer.name} ${currentPlayer.emoji} rolled ${gameState.dice[0]} and ${gameState.dice[1]} - not doubles`);
         addLog(`${currentPlayer.name} rolled ${gameState.dice[0]} and ${gameState.dice[1]} - not doubles (Attempt ${currentPlayer.jailTurns}/3)`);
 
         if (currentPlayer.jailTurns >= 3) {
@@ -1203,6 +1711,7 @@
       const currentPlayer = gameState.players[gameState.currentPlayerIndex];
 
       if (currentPlayer.money < fee) {
+        showCenterMessage(`${currentPlayer.name} ${currentPlayer.emoji} cannot afford jail fee!`);
         addLog(`${currentPlayer.name} cannot afford jail fee - bankruptcy!`);
         checkBankruptcy(currentPlayer);
         closeModal();
@@ -1213,6 +1722,7 @@
       currentPlayer.inJail = false;
       currentPlayer.jailTurns = 0;
 
+      showCenterMessage(`${currentPlayer.name} ${currentPlayer.emoji} paid $${fee} to get out of jail`);
       addLog(`${currentPlayer.name} paid $${fee} to get out of jail`);
       updatePlayersPanel();
       closeModal();
@@ -1328,6 +1838,7 @@
     function checkBankruptcy(player) {
       if (player.money < 0) {
         player.bankrupt = true;
+        showCenterMessage(`${player.name} ${player.emoji} is bankrupt!`);
         addLog(`${player.name} is bankrupt!`);
 
         // Return properties to bank
@@ -1345,8 +1856,11 @@
     function checkWinner() {
       const activePlayers = gameState.players.filter(p => !p.bankrupt);
       if (activePlayers.length === 1) {
+        showCenterMessage(`🏆 ${activePlayers[0].name} ${activePlayers[0].emoji} wins the game!`);
         addLog(`🏆 ${activePlayers[0].name} wins the game!`);
-        alert(`${activePlayers[0].name} wins!`);
+        setTimeout(() => {
+          alert(`${activePlayers[0].name} wins!`);
+        }, 2500);
       }
     }
 
@@ -1362,6 +1876,7 @@
       } while (gameState.players[gameState.currentPlayerIndex].bankrupt);
 
       const nextPlayer = gameState.players[gameState.currentPlayerIndex];
+      showCenterMessage(`${nextPlayer.name} ${nextPlayer.emoji}'s turn`);
       addLog(`${nextPlayer.name}'s turn`);
 
       updatePlayersPanel();
@@ -1492,6 +2007,9 @@
         }
       });
     });
+
+    // Initialize player setup on page load
+    createPlayerSetup();
   </script>
 </body>
 
