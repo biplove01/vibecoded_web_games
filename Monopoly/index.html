@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monopoly Clone - Board Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #F9F7F5;
+      color: #1A1D2C;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .game-container {
+      max-width: 1600px;
+      width: 100%;
+      display: flex;
+      gap: 32px;
+      margin-top: 20px;
+    }
+
+    .board-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-board {
+      width: 700px;
+      height: 700px;
+      background: #FFFFFF;
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(99, 91, 255, 0.1);
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      grid-template-rows: repeat(11, 1fr);
+      position: relative;
+    }
+
+    .cell {
+      border: 1px solid #E8E6E3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      font-size: 10px;
+      text-align: center;
+      position: relative;
+      background: white;
+    }
+
+    .corner {
+      grid-column: span 1;
+      grid-row: span 1;
+      font-size: 11px;
+      font-weight: 600;
+      background: #F9F7F5;
+    }
+
+    .property-color {
+      width: 100%;
+      height: 18px;
+      margin-bottom: 2px;
+      border-radius: 3px;
+    }
+
+    .property-name {
+      font-size: 8px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .property-price {
+      font-size: 7px;
+      color: #6B6D7A;
+    }
+
+    .houses-display {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      display: flex;
+      gap: 1px;
+    }
+
+    .house-icon {
+      width: 6px;
+      height: 6px;
+      background: #28A745;
+      border-radius: 2px;
+    }
+
+    .hotel-icon {
+      width: 8px;
+      height: 8px;
+      background: #DC3545;
+      border-radius: 2px;
+    }
+
+    .player-token {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      position: absolute;
+      transition: all 250ms cubic-bezier(0.65, 0, 0.35, 1);
+      z-index: 10;
+    }
+
+    .center-area {
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
+      background: linear-gradient(135deg, #F9F7F5 0%, #FFFFFF 100%);
+      border: 2px solid #E8E6E3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .game-title {
+      font-size: 38px;
+      font-weight: 700;
+      color: #635BFF;
+      margin-bottom: 20px;
+    }
+
+    .dice-container {
+      display: flex;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .die {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border: 3px solid #635BFF;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: #635BFF;
+      box-shadow: 0 4px 12px rgba(99, 91, 255, 0.2);
+    }
+
+    .control-panel {
+      width: 350px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(99, 91, 255, 0.1);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #1A1D2C;
+    }
+
+    .player-hud {
+      background: #FFFFFF;
+      border: 2px solid #E8E6E3;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .player-hud.active {
+      border-color: #635BFF;
+      box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.2);
+      transform: translateY(-4px);
+    }
+
+    .player-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .player-color {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .player-name {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .player-money {
+      font-size: 18px;
+      font-weight: 700;
+      color: #28A745;
+      margin-left: auto;
+    }
+
+    .player-properties {
+      font-size: 12px;
+      color: #6B6D7A;
+      margin-top: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      height: 56px;
+      background: #635BFF;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      transition: all 150ms ease-out;
+      margin-bottom: 12px;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      background: #E8E6E3;
+      color: #6B6D7A;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #635BFF;
+      border: 2px solid #635BFF;
+    }
+
+    .btn-danger {
+      background: #DC3545;
+    }
+
+    .btn-success {
+      background: #28A745;
+    }
+
+    .game-log {
+      background: #F9F7F5;
+      border-radius: 12px;
+      padding: 16px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 20px;
+    }
+
+    .log-entry {
+      font-size: 14px;
+      padding: 8px;
+      border-bottom: 1px solid #E8E6E3;
+      line-height: 1.4;
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(26, 29, 44, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      width: 400px;
+      border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+      animation: modalIn 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes modalIn {
+      from {
+        transform: scale(0.95) translateY(10px);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      padding: 24px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 0 24px 24px 24px;
+    }
+
+    .property-banner {
+      width: 100%;
+      height: 60px;
+      border-radius: 16px 16px 0 0;
+      margin-bottom: 16px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #E8E6E3;
+      font-size: 14px;
+    }
+
+    .info-label {
+      color: #6B6D7A;
+    }
+
+    .info-value {
+      font-weight: 600;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .setup-screen {
+      background: white;
+      border-radius: 16px;
+      padding: 48px;
+      box-shadow: 0 8px 24px rgba(99, 91, 255, 0.1);
+      text-align: center;
+      max-width: 500px;
+    }
+
+    .setup-title {
+      font-size: 38px;
+      font-weight: 700;
+      color: #635BFF;
+      margin-bottom: 32px;
+    }
+
+    .player-count-selector {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+
+    .count-btn {
+      width: 80px;
+      height: 80px;
+      border: 2px solid #E8E6E3;
+      background: white;
+      border-radius: 12px;
+      font-size: 32px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 200ms ease;
+    }
+
+    .count-btn:hover {
+      border-color: #635BFF;
+    }
+
+    .count-btn.selected {
+      background: #635BFF;
+      color: white;
+      border-color: #635BFF;
+    }
+
+    .trade-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .trade-section {
+      border: 1px solid #E8E6E3;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .trade-property-list {
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .trade-property-item {
+      padding: 8px;
+      margin: 4px 0;
+      background: #F9F7F5;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 150ms;
+    }
+
+    .trade-property-item:hover {
+      background: #E8E6E3;
+    }
+
+    .trade-property-item.selected {
+      background: #635BFF;
+      color: white;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #E8E6E3;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: 'Poppins', sans-serif;
+      margin-top: 8px;
+    }
+
+    .jail-status {
+      background: #FFC107;
+      color: #1A1D2C;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .owned-indicator {
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid white;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="setupScreen" class="setup-screen">
+    <h1 class="setup-title">MONOPOLY</h1>
+    <p style="font-size: 18px; margin-bottom: 32px; color: #6B6D7A;">Select Number of Players</p>
+    <div class="player-count-selector">
+      <button class="count-btn" onclick="selectPlayerCount(2)">2</button>
+      <button class="count-btn" onclick="selectPlayerCount(3)">3</button>
+      <button class="count-btn selected" onclick="selectPlayerCount(4)">4</button>
+    </div>
+    <button class="btn" onclick="startGame()">Start Game</button>
+  </div>
+
+  <div id="gameScreen" style="display: none; width: 100%;">
+    <div class="game-container">
+      <div class="board-section">
+        <div id="gameBoard" class="game-board"></div>
+      </div>
+
+      <div class="control-panel">
+        <h2 class="section-title">Players</h2>
+        <div id="playersPanel"></div>
+
+        <h2 class="section-title" style="margin-top: 24px;">Actions</h2>
+        <button class="btn" id="rollDiceBtn" onclick="rollDice()">Roll Dice</button>
+        <button class="btn btn-secondary" id="buyPropertyBtn" onclick="buyProperty()" disabled>Buy Property</button>
+        <button class="btn btn-secondary" id="buildHouseBtn" onclick="showBuildMenu()" disabled>Build Houses</button>
+        <button class="btn btn-secondary" id="tradeBtn" onclick="showTradeMenu()">Trade Properties</button>
+        <button class="btn" id="endTurnBtn" onclick="endTurn()" disabled>End Turn</button>
+
+        <div class="game-log">
+          <h3 class="section-title">Game Log</h3>
+          <div id="gameLog"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Property Modal -->
+  <div id="propertyModal" class="modal">
+    <div class="modal-content">
+      <div id="propertyBanner" class="property-banner"></div>
+      <div class="modal-header" id="propertyTitle"></div>
+      <div class="modal-body" id="propertyDetails"></div>
+    </div>
+  </div>
+
+  <!-- Trade Modal -->
+  <div id="tradeModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">Trade Properties</div>
+      <div class="modal-body">
+        <div class="trade-panel">
+          <div class="trade-section">
+            <strong>From Player:</strong>
+            <select id="fromPlayer" style="width: 100%; padding: 8px; margin-top: 8px; border-radius: 6px;"
+              onchange="updateTradeList()"></select>
+            <div class="trade-property-list" id="fromProperties"></div>
+            <label style="font-size: 12px; margin-top: 8px; display: block;">Cash Offer:</label>
+            <input type="number" id="fromCash" value="0" min="0">
+          </div>
+          <div class="trade-section">
+            <strong>To Player:</strong>
+            <select id="toPlayer" style="width: 100%; padding: 8px; margin-top: 8px; border-radius: 6px;"
+              onchange="updateTradeList()"></select>
+            <div class="trade-property-list" id="toProperties"></div>
+            <label style="font-size: 12px; margin-top: 8px; display: block;">Cash Offer:</label>
+            <input type="number" id="toCash" value="0" min="0">
+          </div>
+        </div>
+        <div class="modal-buttons">
+          <button class="btn btn-success" style="flex: 1;" onclick="executeTrade()">Execute Trade</button>
+          <button class="btn btn-secondary" style="flex: 1;" onclick="closeTradeModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Build Menu Modal -->
+  <div id="buildModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">Build Houses</div>
+      <div class="modal-body" id="buildMenuContent"></div>
+    </div>
+  </div>
+
+  <!-- Jail Modal -->
+  <div id="jailModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">You're in Jail!</div>
+      <div class="modal-body">
+        <p style="text-align: center; margin-bottom: 20px;">Choose an option to get out:</p>
+        <div id="jailOptions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Game State
+    let gameState = {
+      players: [],
+      currentPlayerIndex: 0,
+      selectedPlayerCount: 4,
+      boardSpaces: [],
+      dice: [0, 0],
+      diceRolled: false,
+      jailAttempts: 0
+    };
+
+    // Player colors
+    const playerColors = ['#E53935', '#1E88E5', '#43A047', '#FDD835'];
+
+    // Board configuration
+    const boardConfig = [
+      { name: 'GO', type: 'go', special: true },
+      { name: 'Mediterranean Ave', type: 'property', color: '#8B4513', price: 60, rent: [2, 10, 30, 90, 160, 250], housePrice: 50 },
+      { name: 'Community Chest', type: 'community', special: true },
+      { name: 'Baltic Ave', type: 'property', color: '#8B4513', price: 60, rent: [4, 20, 60, 180, 320, 450], housePrice: 50 },
+      { name: 'Income Tax', type: 'tax', amount: 200, special: true },
+      { name: 'Reading Railroad', type: 'railroad', price: 200, rent: [25, 50, 100, 200] },
+      { name: 'Oriental Ave', type: 'property', color: '#87CEEB', price: 100, rent: [6, 30, 90, 270, 400, 550], housePrice: 50 },
+      { name: 'Chance', type: 'chance', special: true },
+      { name: 'Vermont Ave', type: 'property', color: '#87CEEB', price: 100, rent: [6, 30, 90, 270, 400, 550], housePrice: 50 },
+      { name: 'Connecticut Ave', type: 'property', color: '#87CEEB', price: 120, rent: [8, 40, 100, 300, 450, 600], housePrice: 50 },
+      { name: 'JAIL', type: 'jail', special: true },
+      { name: 'St. Charles Place', type: 'property', color: '#FF69B4', price: 140, rent: [10, 50, 150, 450, 625, 750], housePrice: 100 },
+      { name: 'Electric Company', type: 'utility', price: 150 },
+      { name: 'States Ave', type: 'property', color: '#FF69B4', price: 140, rent: [10, 50, 150, 450, 625, 750], housePrice: 100 },
+      { name: 'Virginia Ave', type: 'property', color: '#FF69B4', price: 160, rent: [12, 60, 180, 500, 700, 900], housePrice: 100 },
+      { name: 'Pennsylvania Railroad', type: 'railroad', price: 200, rent: [25, 50, 100, 200] },
+      { name: 'St. James Place', type: 'property', color: '#FFA500', price: 180, rent: [14, 70, 200, 550, 750, 950], housePrice: 100 },
+      { name: 'Community Chest', type: 'community', special: true },
+      { name: 'Tennessee Ave', type: 'property', color: '#FFA500', price: 180, rent: [14, 70, 200, 550, 750, 950], housePrice: 100 },
+      { name: 'New York Ave', type: 'property', color: '#FFA500', price: 200, rent: [16, 80, 220, 600, 800, 1000], housePrice: 100 },
+      { name: 'Free Parking', type: 'parking', special: true },
+      { name: 'Kentucky Ave', type: 'property', color: '#FF0000', price: 220, rent: [18, 90, 250, 700, 875, 1050], housePrice: 150 },
+      { name: 'Chance', type: 'chance', special: true },
+      { name: 'Indiana Ave', type: 'property', color: '#FF0000', price: 220, rent: [18, 90, 250, 700, 875, 1050], housePrice: 150 },
+      { name: 'Illinois Ave', type: 'property', color: '#FF0000', price: 240, rent: [20, 100, 300, 750, 925, 1100], housePrice: 150 },
+      { name: 'B&O Railroad', type: 'railroad', price: 200, rent: [25, 50, 100, 200] },
+      { name: 'Atlantic Ave', type: 'property', color: '#FFD700', price: 260, rent: [22, 110, 330, 800, 975, 1150], housePrice: 150 },
+      { name: 'Ventnor Ave', type: 'property', color: '#FFD700', price: 260, rent: [22, 110, 330, 800, 975, 1150], housePrice: 150 },
+      { name: 'Water Works', type: 'utility', price: 150 },
+      { name: 'Marvin Gardens', type: 'property', color: '#FFD700', price: 280, rent: [24, 120, 360, 850, 1025, 1200], housePrice: 150 },
+      { name: 'Go To Jail', type: 'gotojail', special: true },
+      { name: 'Pacific Ave', type: 'property', color: '#228B22', price: 300, rent: [26, 130, 390, 900, 1100, 1275], housePrice: 200 },
+      { name: 'North Carolina Ave', type: 'property', color: '#228B22', price: 300, rent: [26, 130, 390, 900, 1100, 1275], housePrice: 200 },
+      { name: 'Community Chest', type: 'community', special: true },
+      { name: 'Pennsylvania Ave', type: 'property', color: '#228B22', price: 320, rent: [28, 150, 450, 1000, 1200, 1400], housePrice: 200 },
+      { name: 'Short Line Railroad', type: 'railroad', price: 200, rent: [25, 50, 100, 200] },
+      { name: 'Chance', type: 'chance', special: true },
+      { name: 'Park Place', type: 'property', color: '#00008B', price: 350, rent: [35, 175, 500, 1100, 1300, 1500], housePrice: 200 },
+      { name: 'Luxury Tax', type: 'tax', amount: 100, special: true },
+      { name: 'Boardwalk', type: 'property', color: '#00008B', price: 400, rent: [50, 200, 600, 1400, 1700, 2000], housePrice: 200 }
+    ];
+
+    function selectPlayerCount(count) {
+      gameState.selectedPlayerCount = count;
+      document.querySelectorAll('.count-btn').forEach(btn => btn.classList.remove('selected'));
+      event.target.classList.add('selected');
+    }
+
+    function startGame() {
+      // Initialize players
+      gameState.players = [];
+      for (let i = 0; i < gameState.selectedPlayerCount; i++) {
+        gameState.players.push({
+          id: i,
+          name: `Player ${i + 1}`,
+          money: 1500,
+          position: 0,
+          properties: [],
+          color: playerColors[i],
+          inJail: false,
+          jailTurns: 0,
+          bankrupt: false
+        });
+      }
+
+      // Initialize board spaces
+      gameState.boardSpaces = boardConfig.map((config, index) => ({
+        ...config,
+        index: index,
+        owner: null,
+        houses: 0,
+        mortgaged: false
+      }));
+
+      document.getElementById('setupScreen').style.display = 'none';
+      document.getElementById('gameScreen').style.display = 'block';
+
+      createBoard();
+      updatePlayersPanel();
+      addLog('Game started! ' + gameState.players[0].name + "'s turn.");
+    }
+
+    function createBoard() {
+      const board = document.getElementById('gameBoard');
+      board.innerHTML = '';
+
+      // Bottom row (right to left) - indices 0-10
+      for (let i = 10; i >= 0; i--) {
+        const cell = createCell(i);
+        cell.style.gridColumn = 11 - i;
+        cell.style.gridRow = 11;
+        if (i === 10 || i === 0) cell.classList.add('corner');
+        board.appendChild(cell);
+      }
+
+      // Left column (bottom to top) - indices 11-19
+      for (let i = 11; i < 20; i++) {
+        const cell = createCell(i);
+        cell.style.gridColumn = 1;
+        cell.style.gridRow = 11 - (i - 10);
+        board.appendChild(cell);
+      }
+
+      // Top row (left to right) - indices 20-30
+      for (let i = 20; i <= 30; i++) {
+        const cell = createCell(i);
+        cell.style.gridColumn = i - 19;
+        cell.style.gridRow = 1;
+        if (i === 20 || i === 30) cell.classList.add('corner');
+        board.appendChild(cell);
+      }
+
+      // Right column (top to bottom) - indices 31-39
+      for (let i = 31; i < 40; i++) {
+        const cell = createCell(i);
+        cell.style.gridColumn = 11;
+        cell.style.gridRow = i - 29;
+        board.appendChild(cell);
+      }
+
+      // Center area
+      const center = document.createElement('div');
+      center.className = 'center-area';
+      center.innerHTML = `
+                <div class="game-title">MONOPOLY</div>
+                <div class="dice-container">
+                    <div class="die" id="die1">?</div>
+                    <div class="die" id="die2">?</div>
+                </div>
+            `;
+      board.appendChild(center);
+
+      // Add player tokens
+      updatePlayerTokens();
+    }
+
+    function createCell(index) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.id = `cell-${index}`;
+      const space = gameState.boardSpaces[index];
+
+      if (space.type === 'property') {
+        const colorBar = document.createElement('div');
+        colorBar.className = 'property-color';
+        colorBar.style.backgroundColor = space.color;
+        cell.appendChild(colorBar);
+
+        const name = document.createElement('div');
+        name.className = 'property-name';
+        name.textContent = space.name;
+        cell.appendChild(name);
+
+        const price = document.createElement('div');
+        price.className = 'property-price';
+        price.textContent = `$${space.price}`;
+        cell.appendChild(price);
+      } else if (space.type === 'railroad' || space.type === 'utility') {
+        const name = document.createElement('div');
+        name.className = 'property-name';
+        name.textContent = space.name;
+        name.style.fontWeight = '600';
+        cell.appendChild(name);
+
+        const price = document.createElement('div');
+        price.className = 'property-price';
+        price.textContent = `$${space.price}`;
+        cell.appendChild(price);
+      } else {
+        const name = document.createElement('div');
+        name.textContent = space.name;
+        name.style.fontWeight = '600';
+        name.style.fontSize = '9px';
+        cell.appendChild(name);
+      }
+
+      cell.onclick = () => showPropertyDetails(index);
+      return cell;
+    }
+
+    function updatePlayerTokens() {
+      // Remove existing tokens
+      document.querySelectorAll('.player-token').forEach(token => token.remove());
+
+      // Add tokens for each player
+      gameState.players.forEach((player, index) => {
+        if (player.bankrupt) return;
+
+        const cell = document.getElementById(`cell-${player.position}`);
+        const token = document.createElement('div');
+        token.className = 'player-token';
+        token.style.backgroundColor = player.color;
+
+        // Position multiple tokens in a cell
+        const offset = index * 18;
+        token.style.left = `${4 + (offset % 40)}px`;
+        token.style.bottom = `${4 + Math.floor(offset / 40) * 18}px`;
+
+        cell.appendChild(token);
+      });
+
+      updateBoardOwnership();
+    }
+
+    function updateBoardOwnership() {
+      gameState.boardSpaces.forEach((space, index) => {
+        const cell = document.getElementById(`cell-${index}`);
+
+        // Remove old indicators
+        cell.querySelectorAll('.owned-indicator, .houses-display').forEach(el => el.remove());
+
+        if (space.owner !== null) {
+          const indicator = document.createElement('div');
+          indicator.className = 'owned-indicator';
+          indicator.style.backgroundColor = gameState.players[space.owner].color;
+          cell.appendChild(indicator);
+        }
+
+        if (space.houses > 0 && space.type === 'property') {
+          const housesDiv = document.createElement('div');
+          housesDiv.className = 'houses-display';
+
+          if (space.houses === 5) {
+            const hotel = document.createElement('div');
+            hotel.className = 'hotel-icon';
+            hotel.title = 'Hotel';
+            housesDiv.appendChild(hotel);
+          } else {
+            for (let i = 0; i < space.houses; i++) {
+              const house = document.createElement('div');
+              house.className = 'house-icon';
+              housesDiv.appendChild(house);
+            }
+          }
+          cell.appendChild(housesDiv);
+        }
+      });
+    }
+
+    function updatePlayersPanel() {
+      const panel = document.getElementById('playersPanel');
+      panel.innerHTML = '';
+
+      gameState.players.forEach((player, index) => {
+        if (player.bankrupt) return;
+
+        const hud = document.createElement('div');
+        hud.className = 'player-hud';
+        if (index === gameState.currentPlayerIndex) {
+          hud.classList.add('active');
+        }
+
+        let propertiesText = `Properties: ${player.properties.length}`;
+
+        hud.innerHTML = `
+                    <div class="player-header">
+                        <div class="player-color" style="background: ${player.color};"></div>
+                        <div class="player-name">${player.name}</div>
+                        <div class="player-money">$${player.money}</div>
+                    </div>
+                    <div class="player-properties">${propertiesText}</div>
+                    ${player.inJail ? `<div class="jail-status">In Jail (Turn ${player.jailTurns}/3)</div>` : ''}
+                `;
+
+        panel.appendChild(hud);
+      });
+    }
+
+    function rollDice() {
+      const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+
+      if (currentPlayer.inJail) {
+        handleJailRoll();
+        return;
+      }
+
+      gameState.dice = [
+        Math.floor(Math.random() * 6) + 1,
+        Math.floor(Math.random() * 6) + 1
+      ];
+
+      document.getElementById('die1').textContent = gameState.dice[0];
+      document.getElementById('die2').textContent = gameState.dice[1];
+
+      const total = gameState.dice[0] + gameState.dice[1];
+      addLog(`${currentPlayer.name} rolled ${gameState.dice[0]} and ${gameState.dice[1]} (total: ${total})`);
+
+      gameState.diceRolled = true;
+      document.getElementById('rollDiceBtn').disabled = true;
+
+      // Move player
+      movePlayer(currentPlayer, total);
+    }
+
+    function movePlayer(player, spaces) {
+      const oldPosition = player.position;
+      player.position = (player.position + spaces) % 40;
+
+      // Check if passed GO
+      if (player.position < oldPosition) {
+        player.money += 200;
+        addLog(`${player.name} passed GO! Collected $200`);
+      }
+
+      updatePlayerTokens();
+      updatePlayersPanel();
+
+      // Handle landing
+      setTimeout(() => {
+        handleLanding(player);
+      }, 500);
+    }
+
+    function handleLanding(player) {
+      const space = gameState.boardSpaces[player.position];
+      addLog(`${player.name} landed on ${space.name}`);
+
+      switch (space.type) {
+        case 'property':
+        case 'railroad':
+        case 'utility':
+          if (space.owner === null) {
+            document.getElementById('buyPropertyBtn').disabled = false;
+            showPropertyDetails(player.position);
+          } else if (space.owner !== player.id && !space.mortgaged) {
+            chargeRent(player, space);
+          }
+          break;
+        case 'tax':
+          player.money -= space.amount;
+          addLog(`${player.name} paid $${space.amount} in taxes`);
+          updatePlayersPanel();
+          checkBankruptcy(player);
+          break;
+        case 'gotojail':
+          sendToJail(player);
+          break;
+        case 'community':
+        case 'chance':
+          handleCard(player, space.type);
+          break;
+      }
+
+      document.getElementById('endTurnBtn').disabled = false;
+      updateBuildButton();
+    }
+
+    function chargeRent(player, space) {
+      const owner = gameState.players[space.owner];
+      let rent = 0;
+
+      if (space.type === 'property') {
+        if (space.houses === 5) {
+          rent = space.rent[5]; // Hotel
+        } else if (space.houses > 0) {
+          rent = space.rent[space.houses];
+        } else {
+          rent = space.rent[0];
+          // Check if owner has monopoly
+          if (hasMonopoly(owner, space.color)) {
+            rent *= 2;
+          }
+        }
+      } else if (space.type === 'railroad') {
+        const railroadsOwned = countRailroads(owner);
+        rent = space.rent[railroadsOwned - 1];
+      } else if (space.type === 'utility') {
+        const utilitiesOwned = countUtilities(owner);
+        const multiplier = utilitiesOwned === 2 ? 10 : 4;
+        rent = (gameState.dice[0] + gameState.dice[1]) * multiplier;
+      }
+
+      player.money -= rent;
+      owner.money += rent;
+      addLog(`${player.name} paid $${rent} rent to ${owner.name}`);
+      updatePlayersPanel();
+      checkBankruptcy(player);
+    }
+
+    function hasMonopoly(player, color) {
+      const propertiesOfColor = gameState.boardSpaces.filter(s => s.color === color);
+      const ownedOfColor = propertiesOfColor.filter(s => s.owner === player.id);
+      return propertiesOfColor.length === ownedOfColor.length;
+    }
+
+    function countRailroads(player) {
+      return gameState.boardSpaces.filter(s => s.type === 'railroad' && s.owner === player.id).length;
+    }
+
+    function countUtilities(player) {
+      return gameState.boardSpaces.filter(s => s.type === 'utility' && s.owner === player.id).length;
+    }
+
+    function buyProperty() {
+      const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+      const space = gameState.boardSpaces[currentPlayer.position];
+
+      if (currentPlayer.money < space.price) {
+        addLog(`${currentPlayer.name} cannot afford ${space.name}`);
+        return;
+      }
+
+      currentPlayer.money -= space.price;
+      space.owner = currentPlayer.id;
+      currentPlayer.properties.push(space.index);
+
+      addLog(`${currentPlayer.name} bought ${space.name} for $${space.price}`);
+      document.getElementById('buyPropertyBtn').disabled = true;
+      updatePlayersPanel();
+      updateBoardOwnership();
+      updateBuildButton();
+      closeModal();
+    }
+
+    function updateBuildButton() {
+      const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+      let canBuild = false;
+
+      // Check if player has any complete color sets
+      const colorGroups = {};
+      currentPlayer.properties.forEach(propIndex => {
+        const space = gameState.boardSpaces[propIndex];
+        if (space.type === 'property') {
+          if (!colorGroups[space.color]) colorGroups[space.color] = [];
+          colorGroups[space.color].push(space);
+        }
+      });
+
+      for (let color in colorGroups) {
+        if (hasMonopoly(currentPlayer, color)) {
+          canBuild = true;
+          break;
+        }
+      }
+
+      document.getElementById('buildHouseBtn').disabled = !canBuild;
+    }
+
+    function showBuildMenu() {
+      const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+      const colorGroups = {};
+
+      currentPlayer.properties.forEach(propIndex => {
+        const space = gameState.boardSpaces[propIndex];
+        if (space.type === 'property') {
+          if (!colorGroups[space.color]) colorGroups[space.color] = [];
+          colorGroups[space.color].push(space);
+        }
+      });
+
+      let html = '';
+      for (let color in colorGroups) {
+        if (hasMonopoly(currentPlayer, color)) {
+          html += `<div style="margin-bottom: 20px;">
+                        <div style="padding: 8px; background: ${color}; color: white; border-radius: 6px; margin-bottom: 8px; text-align: center; font-weight: 600;">
+                            ${colorGroups[color][0].name.split(' ')[0]} Properties
+                        </div>`;
+
+          colorGroups[color].forEach(space => {
+            const maxHouses = space.houses < 5;
+            html += `
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #F9F7F5; margin-bottom: 8px; border-radius: 6px;">
+                                <div>
+                                    <div style="font-weight: 600; font-size: 14px;">${space.name}</div>
+                                    <div style="font-size: 12px; color: #6B6D7A;">Houses: ${space.houses === 5 ? 'Hotel' : space.houses} | Cost: $${space.housePrice}</div>
+                                </div>
+                                <button class="btn" style="width: 100px; height: 40px; margin: 0; font-size: 14px;"
+                                    onclick="buildHouse(${space.index})"
+                                    ${!maxHouses || !canBuildOnProperty(currentPlayer, space, colorGroups[color]) ? 'disabled' : ''}>
+                                    ${space.houses === 4 ? 'Hotel' : 'Build'}
+                                </button>
+                            </div>`;
+          });
+          html += '</div>';
+        }
+      }
+
+      html += '<button class="btn btn-secondary" onclick="closeModal()">Close</button>';
+
+      document.getElementById('buildMenuContent').innerHTML = html;
+      document.getElementById('buildModal').classList.add('active');
+    }
+
+    function canBuildOnProperty(player, targetSpace, colorGroup) {
+      if (player.money < targetSpace.housePrice) return false;
+      if (targetSpace.houses >= 5) return false;
+
+      // Even distribution rule
+      const minHouses = Math.min(...colorGroup.map(s => s.houses));
+      return targetSpace.houses === minHouses;
+    }
+
+    function buildHouse(spaceIndex) {
+      const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+      const space = gameState.boardSpaces[spaceIndex];
+
+      if (currentPlayer.money < space.housePrice) {
+        addLog(`${currentPlayer.name} cannot afford to build on ${space.name}`);
+        return;
+      }
+
+      currentPlayer.money -= space.housePrice;
+      space.houses++;
+
+      const buildType = space.houses === 5 ? 'hotel' : 'house';
+      addLog(`${currentPlayer.name} built a ${buildType} on ${space.name} for $${space.housePrice}`);
+
+      updatePlayersPanel();
+      updateBoardOwnership();
+      closeModal();
+    }
+
+    function handleCard(player, type) {
+      const cards = {
+        community: [
+          { text: 'Bank error in your favor! Collect $200', money: 200 },
+          { text: 'Pay hospital fees $100', money: -100 },
+          { text: 'You inherit $100', money: 100 },
+          { text: 'Pay school fees $50', money: -50 }
+        ],
+        chance: [
+          { text: 'Advance to GO! Collect $200', action: 'go' },
+          { text: 'Go to Jail!', action: 'jail' },
+          { text: 'Bank pays you dividend of $50', money: 50 },
+          { text: 'Speeding fine $15', money: -15 }
+        ]
+      };
+
+      const deck = cards[type];
+      const card = deck[Math.floor(Math.random() * deck.length)];
+
+      addLog(`${player.name} drew: ${card.text}`);
+
+      if (card.money) {
+        player.money += card.money;
+        updatePlayersPanel();
+        checkBankruptcy(player);
+      } else if (card.action === 'go') {
+        player.position = 0;
+        player.money += 200;
+        updatePlayerTokens();
+        updatePlayersPanel();
+      } else if (card.action === 'jail') {
+        sendToJail(player);
+      }
+    }
+
+    function sendToJail(player) {
+      player.position = 10; // Jail position
+      player.inJail = true;
+      player.jailTurns = 0;
+      addLog(`${player.name} went to Jail!`);
+      updatePlayerTokens();
+      updatePlayersPanel();
+    }
+
+    function handleJailRoll() {
+      const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+
+      gameState.dice = [
+        Math.floor(Math.random() * 6) + 1,
+        Math.floor(Math.random() * 6) + 1
+      ];
+
+      document.getElementById('die1').textContent = gameState.dice[0];
+      document.getElementById('die2').textContent = gameState.dice[1];
+
+      currentPlayer.jailTurns++;
+
+      if (gameState.dice[0] === gameState.dice[1]) {
+        // Rolled doubles - get out of jail
+        currentPlayer.inJail = false;
+        currentPlayer.jailTurns = 0;
+        addLog(`${currentPlayer.name} rolled doubles and got out of jail!`);
+
+        const total = gameState.dice[0] + gameState.dice[1];
+        movePlayer(currentPlayer, total);
+      } else {
+        addLog(`${currentPlayer.name} rolled ${gameState.dice[0]} and ${gameState.dice[1]} - not doubles (Attempt ${currentPlayer.jailTurns}/3)`);
+
+        if (currentPlayer.jailTurns >= 3) {
+          // Must pay to get out
+          showJailPayment();
+        } else {
+          document.getElementById('endTurnBtn').disabled = false;
+        }
+      }
+
+      updatePlayersPanel();
+    }
+
+    function showJailPayment() {
+      const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+      const jailFee = 50;
+
+      const optionsHtml = `
+                <p style="text-align: center; margin-bottom: 16px;">You must pay $${jailFee} to get out of jail.</p>
+                <button class="btn" onclick="payJailFee(${jailFee})">Pay $${jailFee}</button>
+            `;
+
+      document.getElementById('jailOptions').innerHTML = optionsHtml;
+      document.getElementById('jailModal').classList.add('active');
+    }
+
+    function payJailFee(fee) {
+      const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+
+      if (currentPlayer.money < fee) {
+        addLog(`${currentPlayer.name} cannot afford jail fee - bankruptcy!`);
+        checkBankruptcy(currentPlayer);
+        closeModal();
+        return;
+      }
+
+      currentPlayer.money -= fee;
+      currentPlayer.inJail = false;
+      currentPlayer.jailTurns = 0;
+
+      addLog(`${currentPlayer.name} paid $${fee} to get out of jail`);
+      updatePlayersPanel();
+      closeModal();
+      document.getElementById('endTurnBtn').disabled = false;
+    }
+
+    function showTradeMenu() {
+      const fromSelect = document.getElementById('fromPlayer');
+      const toSelect = document.getElementById('toPlayer');
+
+      fromSelect.innerHTML = '';
+      toSelect.innerHTML = '';
+
+      gameState.players.forEach(player => {
+        if (!player.bankrupt) {
+          fromSelect.innerHTML += `<option value="${player.id}">${player.name}</option>`;
+          toSelect.innerHTML += `<option value="${player.id}">${player.name}</option>`;
+        }
+      });
+
+      updateTradeList();
+      document.getElementById('tradeModal').classList.add('active');
+    }
+
+    function updateTradeList() {
+      const fromPlayerId = parseInt(document.getElementById('fromPlayer').value);
+      const toPlayerId = parseInt(document.getElementById('toPlayer').value);
+
+      const fromPlayer = gameState.players[fromPlayerId];
+      const toPlayer = gameState.players[toPlayerId];
+
+      const fromPropsDiv = document.getElementById('fromProperties');
+      const toPropsDiv = document.getElementById('toProperties');
+
+      fromPropsDiv.innerHTML = '';
+      toPropsDiv.innerHTML = '';
+
+      fromPlayer.properties.forEach(propIndex => {
+        const space = gameState.boardSpaces[propIndex];
+        const div = document.createElement('div');
+        div.className = 'trade-property-item';
+        div.textContent = space.name;
+        div.dataset.propIndex = propIndex;
+        div.onclick = () => div.classList.toggle('selected');
+        fromPropsDiv.appendChild(div);
+      });
+
+      toPlayer.properties.forEach(propIndex => {
+        const space = gameState.boardSpaces[propIndex];
+        const div = document.createElement('div');
+        div.className = 'trade-property-item';
+        div.textContent = space.name;
+        div.dataset.propIndex = propIndex;
+        div.onclick = () => div.classList.toggle('selected');
+        toPropsDiv.appendChild(div);
+      });
+    }
+
+    function executeTrade() {
+      const fromPlayerId = parseInt(document.getElementById('fromPlayer').value);
+      const toPlayerId = parseInt(document.getElementById('toPlayer').value);
+      const fromCash = parseInt(document.getElementById('fromCash').value) || 0;
+      const toCash = parseInt(document.getElementById('toCash').value) || 0;
+
+      const fromPlayer = gameState.players[fromPlayerId];
+      const toPlayer = gameState.players[toPlayerId];
+
+      // Get selected properties
+      const fromProps = Array.from(document.querySelectorAll('#fromProperties .selected'))
+        .map(el => parseInt(el.dataset.propIndex));
+      const toProps = Array.from(document.querySelectorAll('#toProperties .selected'))
+        .map(el => parseInt(el.dataset.propIndex));
+
+      // Validate cash
+      if (fromPlayer.money < fromCash) {
+        addLog(`${fromPlayer.name} doesn't have enough money for this trade`);
+        return;
+      }
+      if (toPlayer.money < toCash) {
+        addLog(`${toPlayer.name} doesn't have enough money for this trade`);
+        return;
+      }
+
+      // Execute trade
+      fromProps.forEach(propIndex => {
+        const space = gameState.boardSpaces[propIndex];
+        space.owner = toPlayerId;
+        fromPlayer.properties = fromPlayer.properties.filter(p => p !== propIndex);
+        toPlayer.properties.push(propIndex);
+      });
+
+      toProps.forEach(propIndex => {
+        const space = gameState.boardSpaces[propIndex];
+        space.owner = fromPlayerId;
+        toPlayer.properties = toPlayer.properties.filter(p => p !== propIndex);
+        fromPlayer.properties.push(propIndex);
+      });
+
+      fromPlayer.money += toCash - fromCash;
+      toPlayer.money += fromCash - toCash;
+
+      addLog(`Trade completed between ${fromPlayer.name} and ${toPlayer.name}`);
+      updatePlayersPanel();
+      updateBoardOwnership();
+      updateBuildButton();
+      closeTradeModal();
+    }
+
+    function closeTradeModal() {
+      document.getElementById('tradeModal').classList.remove('active');
+    }
+
+    function checkBankruptcy(player) {
+      if (player.money < 0) {
+        player.bankrupt = true;
+        addLog(`${player.name} is bankrupt!`);
+
+        // Return properties to bank
+        player.properties.forEach(propIndex => {
+          const space = gameState.boardSpaces[propIndex];
+          space.owner = null;
+          space.houses = 0;
+        });
+
+        updateBoardOwnership();
+        checkWinner();
+      }
+    }
+
+    function checkWinner() {
+      const activePlayers = gameState.players.filter(p => !p.bankrupt);
+      if (activePlayers.length === 1) {
+        addLog(`🏆 ${activePlayers[0].name} wins the game!`);
+        alert(`${activePlayers[0].name} wins!`);
+      }
+    }
+
+    function endTurn() {
+      document.getElementById('rollDiceBtn').disabled = false;
+      document.getElementById('endTurnBtn').disabled = true;
+      document.getElementById('buyPropertyBtn').disabled = true;
+      gameState.diceRolled = false;
+
+      // Next player
+      do {
+        gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+      } while (gameState.players[gameState.currentPlayerIndex].bankrupt);
+
+      const nextPlayer = gameState.players[gameState.currentPlayerIndex];
+      addLog(`${nextPlayer.name}'s turn`);
+
+      updatePlayersPanel();
+      updateBuildButton();
+    }
+
+    function showPropertyDetails(spaceIndex) {
+      const space = gameState.boardSpaces[spaceIndex];
+
+      if (!space.price) return;
+
+      const modal = document.getElementById('propertyModal');
+      const banner = document.getElementById('propertyBanner');
+      const title = document.getElementById('propertyTitle');
+      const details = document.getElementById('propertyDetails');
+
+      banner.style.backgroundColor = space.color || '#6B6D7A';
+      title.textContent = space.name;
+
+      let detailsHtml = `
+                <div class="info-row">
+                    <span class="info-label">Price:</span>
+                    <span class="info-value">$${space.price}</span>
+                </div>
+            `;
+
+      if (space.type === 'property') {
+        detailsHtml += `
+                    <div class="info-row">
+                        <span class="info-label">Rent:</span>
+                        <span class="info-value">$${space.rent[0]}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">With 1 House:</span>
+                        <span class="info-value">$${space.rent[1]}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">With 2 Houses:</span>
+                        <span class="info-value">$${space.rent[2]}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">With 3 Houses:</span>
+                        <span class="info-value">$${space.rent[3]}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">With 4 Houses:</span>
+                        <span class="info-value">$${space.rent[4]}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">With Hotel:</span>
+                        <span class="info-value">$${space.rent[5]}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">House Price:</span>
+                        <span class="info-value">$${space.housePrice}</span>
+                    </div>
+                `;
+      } else if (space.type === 'railroad') {
+        detailsHtml += `
+                    <div class="info-row">
+                        <span class="info-label">Rent (1 owned):</span>
+                        <span class="info-value">$${space.rent[0]}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Rent (2 owned):</span>
+                        <span class="info-value">$${space.rent[1]}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Rent (3 owned):</span>
+                        <span class="info-value">$${space.rent[2]}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Rent (4 owned):</span>
+                        <span class="info-value">$${space.rent[3]}</span>
+                    </div>
+                `;
+      } else if (space.type === 'utility') {
+        detailsHtml += `
+                    <div class="info-row">
+                        <span class="info-label">Rent (1 owned):</span>
+                        <span class="info-value">4x dice roll</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Rent (2 owned):</span>
+                        <span class="info-value">10x dice roll</span>
+                    </div>
+                `;
+      }
+
+      if (space.owner !== null) {
+        const owner = gameState.players[space.owner];
+        detailsHtml += `
+                    <div class="info-row">
+                        <span class="info-label">Owner:</span>
+                        <span class="info-value" style="color: ${owner.color};">${owner.name}</span>
+                    </div>
+                `;
+      }
+
+      detailsHtml += '<button class="btn btn-secondary" onclick="closeModal()" style="margin-top: 16px;">Close</button>';
+
+      details.innerHTML = detailsHtml;
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      document.querySelectorAll('.modal').forEach(modal => modal.classList.remove('active'));
+    }
+
+    function addLog(message) {
+      const log = document.getElementById('gameLog');
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.textContent = message;
+      log.insertBefore(entry, log.firstChild);
+
+      // Keep only last 20 entries
+      while (log.children.length > 20) {
+        log.removeChild(log.lastChild);
+      }
+    }
+
+    // Close modals when clicking outside
+    document.querySelectorAll('.modal').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
